@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold Jewellery Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-pale: #F9F3E3;
+    --gold-dark: #8B6914;
+    --ink: #1A1610;
+    --ink-muted: #6B5E44;
+    --ink-faint: #B8A98A;
+    --surface: #FDFAF4;
+    --surface-2: #F5EDD8;
+    --border: rgba(180, 145, 70, 0.25);
+    --border-strong: rgba(180, 145, 70, 0.5);
+    --shadow: 0 2px 24px rgba(100, 70, 10, 0.08);
+    --shadow-lg: 0 8px 48px rgba(100, 70, 10, 0.14);
+  }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 80% 10%, rgba(201, 168, 76, 0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 10% 90%, rgba(201, 168, 76, 0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+    margin-top: 2rem;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+  .header-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+  .ornament-line {
+    height: 1px;
+    width: 48px;
+    background: linear-gradient(90deg, transparent, var(--gold));
+  }
+  .ornament-line.right {
+    background: linear-gradient(90deg, var(--gold), transparent);
+  }
+  .ornament-diamond {
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    transform: rotate(45deg);
+  }
+  .header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+  }
+  .header p {
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* Card */
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  .card-section {
+    padding: 1.5rem 1.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-section:last-child { border-bottom: none; }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Input grid */
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .input-prefix, .input-suffix {
+    position: absolute;
+    font-size: 12px;
+    color: var(--ink-faint);
+    pointer-events: none;
+    line-height: 1;
+  }
+  .input-prefix { left: 10px; }
+  .input-suffix { right: 10px; }
+
+  input[type="number"], select {
+    width: 100%;
+    height: 40px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--ink);
+    padding: 0 10px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="number"].has-prefix { padding-left: 22px; }
+  input[type="number"].has-suffix { padding-right: 26px; }
+
+  input[type="number"]:focus, select:focus {
+    border-color: var(--gold);
+    background: var(--gold-pale);
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  /* Purity pills */
+  .purity-pills {
+    display: flex;
+    gap: 6px;
+  }
+  .pill {
+    flex: 1;
+    height: 40px;
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    background: var(--surface);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+  .pill:hover {
+    border-color: var(--gold);
+    color: var(--gold-dark);
+  }
+  .pill.active {
+    background: var(--gold-pale);
+    border-color: var(--gold);
+    color: var(--gold-dark);
+    font-weight: 500;
+  }
+
+  /* Bill breakdown */
+  .bill-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .bill-table tr td {
+    padding: 9px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .bill-table tr:last-child td { border-bottom: none; }
+  .bill-table td:first-child { color: var(--ink-muted); }
+  .bill-table td:last-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .tag {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    background: var(--gold-pale);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 2px;
+    padding: 2px 5px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* Total */
+  .total-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 1.25rem 1.75rem;
+    background: var(--gold-pale);
+    border-top: 1px solid var(--border-strong);
+  }
+  .total-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--gold-dark);
+    letter-spacing: 0.06em;
+  }
+  .total-amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+  .total-amount .currency {
+    font-size: 1.2rem;
+    color: var(--ink-muted);
+    margin-right: 2px;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.1em;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .app { animation: fadeUp 0.45s ease; }
+
+  @keyframes flash {
+    0%   { opacity: 0.3; }
+    100% { opacity: 1; }
+  }
+  .flash { animation: flash 0.25s ease; }
+
+  @media (max-width: 400px) {
+    .input-grid { grid-template-columns: 1fr; }
+    .header h1 { font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="header">
+    <div class="header-ornament">
+      <div class="ornament-line"></div>
+      <div class="ornament-diamond"></div>
+      <div class="ornament-line right"></div>
+    </div>
+    <h1>Gold Jewellery<br>Calculator</h1>
+    <p>Billing &amp; GST Estimator</p>
+  </div>
+
+  <div class="card">
+
+    <div class="card-section">
+      <div class="section-label">Item Details</div>
+      <div class="input-grid">
+        <div class="field">
+          <label>Gold Rate (per gram)</label>
+          <div class="input-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" id="rate" class="has-prefix" placeholder="0" min="0" oninput="calc()">
+          </div>
+        </div>
+        <div class="field">
+          <label>Weight</label>
+          <div class="input-wrap">
+            <input type="number" id="weight" class="has-suffix" placeholder="0" min="0" step="0.01" oninput="calc()">
+            <span class="input-suffix">g</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Making Charge</label>
+          <div class="input-wrap">
+            <input type="number" id="making" class="has-suffix" placeholder="0" min="0" step="0.1" oninput="calc()">
+            <span class="input-suffix">%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>GST Rate</label>
+          <div class="input-wrap">
+            <input type="number" id="gst" class="has-suffix" placeholder="0" min="0" step="0.1" oninput="calc()">
+            <span class="input-suffix">%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-section">
+      <div class="section-label">Purity</div>
+      <div class="purity-pills">
+        <button class="pill" data-purity="0.9999" onclick="setPurity(this)">24K</button>
+        <button class="pill" data-purity="0.9167" onclick="setPurity(this)">22K</button>
+        <button class="pill" data-purity="0.75" onclick="setPurity(this)">18K</button>
+        <button class="pill" data-purity="0.5833" onclick="setPurity(this)">14K</button>
+      </div>
+    </div>
+
+    <div class="card-section">
+      <div class="section-label">Bill Breakdown</div>
+      <table class="bill-table">
+        <tr>
+          <td>Gold Value<span class="tag" id="purityTag">18K</span></td>
+          <td id="goldVal">—</td>
+        </tr>
+        <tr>
+          <td>Making Charge<span class="tag" id="makingTag">12%</span></td>
+          <td id="makingVal">—</td>
+        </tr>
+        <tr>
+          <td>Subtotal</td>
+          <td id="subtotal">—</td>
+        </tr>
+        <tr>
+          <td>GST<span class="tag" id="gstTag">3%</span></td>
+          <td id="gstVal">—</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="total-row">
+      <span class="total-label">Total Payable</span>
+      <span class="total-amount">
+        <span class="currency">₹</span><span id="totalAmt">—</span>
+      </span>
+    </div>
+
+  </div>
+
+  <div class="footer">All values in Indian Rupees &nbsp;·&nbsp; Standard jewellery GST @ 3%</div>
+
+</div>
+
+<script>
+  let currentPurity = 0;
+
+  function setPurity(btn) {
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    currentPurity = parseFloat(btn.dataset.purity);
+    calc();
+  }
+
+  function fmt(n) {
+    return '₹' + Math.round(n).toLocaleString('en-IN');
+  }
+
+  function setVal(id, val) {
+    const el = document.getElementById(id);
+    el.textContent = val;
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+  }
+
+  function calc() {
+    const rate      = parseFloat(document.getElementById('rate').value)   || 0;
+    const weight    = parseFloat(document.getElementById('weight').value) || 0;
+    const makingPct = parseFloat(document.getElementById('making').value) || 0;
+    const gstPct    = parseFloat(document.getElementById('gst').value)    || 0;
+
+    const goldVal   = rate * weight;
+    const makingVal = goldVal * (makingPct / 100);
+    const sub       = goldVal + makingVal;
+    const gstVal    = sub * (gstPct / 100);
+    const total     = sub + gstVal;
+
+    const activeBtn   = document.querySelector('.pill.active');
+    const purityLabel = activeBtn ? activeBtn.textContent : '—';
+
+    document.getElementById('purityTag').textContent = purityLabel;
+    document.getElementById('makingTag').textContent = makingPct + '%';
+    document.getElementById('gstTag').textContent    = gstPct + '%';
+
+    setVal('goldVal',  fmt(goldVal));
+    setVal('makingVal', fmt(makingVal));
+    setVal('subtotal', fmt(sub));
+    setVal('gstVal',   fmt(gstVal));
+    setVal('totalAmt', Math.round(total).toLocaleString('en-IN'));
+  }
+
+  calc();
+</script>
+</body>
+</html>
